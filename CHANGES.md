@@ -8,6 +8,8 @@
 
 *   Bug fixes:
     - `markdown-table-align` now handles fullwidth characters correctly [gh-937][]
+    - Dropping a file inserts its link with the default
+      `markdown-yank-dnd-method`, `file-link`, instead of doing nothing
     - Bold, italic, and other inline constructs spanning a line break are
       now fontified when `jit-lock` fontifies the buffer in chunks
     - Do not create the checkbox button multiple times [gh-953][]

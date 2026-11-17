@@ -8160,6 +8160,38 @@ Detail: https://github.com/jrblevin/markdown-mode/issues/747"
     (goto-char (point-min))
     (should (search-forward "test&lt;&amp;&gt;"))))
 
+(ert-deftest test-markdown-dnd/file-link ()
+  "Test dropping a file with the default `markdown-yank-dnd-method'."
+  (let* ((dir (file-name-as-directory (make-temp-file "markdown-dnd" t)))
+         (file (expand-file-name "dropped.txt" dir)))
+    (unwind-protect
+        (progn
+          (write-region "" nil file)
+          (markdown-test-string ""
+            (let ((default-directory dir)
+                  (markdown-yank-dnd-method 'file-link))
+              (markdown--dnd-local-file-handler (concat "file://" file) 'private)
+              (should (string= (buffer-string) "[link text](dropped.txt)")))))
+      (delete-directory dir t))))
+
+(ert-deftest test-markdown-dnd/ask-insert-link ()
+  "Test choosing to insert a link when `markdown-yank-dnd-method' is ask."
+  (let* ((dir (file-name-as-directory (make-temp-file "markdown-dnd" t)))
+         (file (expand-file-name "dropped.txt" dir)))
+    (unwind-protect
+        (progn
+          (write-region "" nil file)
+          (markdown-test-string ""
+            (let ((default-directory dir)
+                  (markdown-yank-dnd-method 'ask))
+              (cl-letf (((symbol-function 'read-multiple-choice)
+                         (lambda (_prompt choices &rest _)
+                           (assq ?i choices))))
+                (markdown--dnd-local-file-handler (concat "file://" file)
+                                                  'private))
+              (should (string= (buffer-string) "[link text](dropped.txt)")))))
+      (delete-directory dir t))))
+
 (provide 'markdown-test)
 
 ;;; markdown-test.el ends here
