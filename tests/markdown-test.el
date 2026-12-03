@@ -2590,6 +2590,43 @@ candidate made fontifying a large table quadratic."
     (forward-line -1)
     (should (markdown-inline-code-at-pos (+ (point) 7)))))
 
+(ert-deftest test-markdown-font-lock/inline-code-in-list-items ()
+  "Inline code and bold in list items are fontified, also code across lines of an item."
+  (markdown-test-string "- **a** `b`\n- `**c**` d\n- e `f\n  g` **h**\n"
+    (font-lock-ensure)
+    (markdown-test-range-has-face 5 5 'markdown-bold-face)
+    (markdown-test-range-has-face 10 10 'markdown-inline-code-face)
+    (markdown-test-range-has-face 16 20 'markdown-inline-code-face)
+    (should-not (memq 'markdown-bold-face (get-text-property 18 'face)))
+    (markdown-test-range-has-face 30 30 'markdown-inline-code-face)
+    (markdown-test-range-has-face 34 34 'markdown-inline-code-face)
+    (markdown-test-range-has-face 39 39 'markdown-bold-face)))
+
+(ert-deftest test-markdown-inline-code-at-pos/list-item-scan-is-bounded ()
+  "Looking for inline code in a list item must not scan the rest of the list.
+A list without blank lines is one text block, so scanning it for every
+bold or italic candidate made fontifying a long list quadratic."
+  (markdown-test-string "- a\n- **x** y\n- z `w`\n"
+    (goto-char (point-min))
+    (forward-line 1)
+    (let ((bol (point))
+          (next-bol (line-beginning-position 2))
+          (min-start (point-max))
+          (max-last 0))
+      (cl-letf* ((orig (symbol-function 'markdown-match-code))
+                 ((symbol-function 'markdown-match-code)
+                  (lambda (last)
+                    (setq min-start (min min-start (point))
+                          max-last (max max-last last))
+                    (funcall orig last))))
+        (should-not (markdown-inline-code-at-pos (+ (point) 4))))
+      (should (<= bol min-start))
+      (should (<= max-last next-bol)))
+    ;; Code in another item is still found.
+    (goto-char (point-max))
+    (forward-line -1)
+    (should (markdown-inline-code-at-pos (+ (point) 5)))))
+
 (ert-deftest test-markdown-font-lock/ignore-uri-in-inline-code ()
   "Avoid rendering URIs inside inline code."
   (markdown-test-string

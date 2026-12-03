@@ -24,7 +24,11 @@
     - improve performance to check properties in range by using c functions
     - Fontifying a large table is no longer quadratic in its size: looking
       for inline code on a table row now only searches that row
+    - Fontifying a long list without blank lines is no longer quadratic in
+      its size: looking for inline code in a list item now only searches
+      that item [gh-391][]
 
+  [gh-391]: https://github.com/jrblevin/markdown-mode/issues/391
   [gh-937]: https://github.com/jrblevin/markdown-mode/pull/937
   [gh-953]: https://github.com/jrblevin/markdown-mode/issues/953
   [gh-955]: https://github.com/jrblevin/markdown-mode/issues/955
