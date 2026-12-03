@@ -2590,6 +2590,17 @@ candidate made fontifying a large table quadratic."
     (forward-line -1)
     (should (markdown-inline-code-at-pos (+ (point) 7)))))
 
+(ert-deftest test-markdown-font-lock/plain-uri-after-many-links ()
+  "Skipping URIs that already have a face does not nest deeper per URI.
+A long list of links exceeded `max-lisp-eval-depth'."
+  (markdown-test-string (mapconcat #'identity
+                                   (make-list 2000 "- [a](https://example.com)")
+                                   "\n")
+    (font-lock-ensure)
+    (goto-char (point-max))
+    (search-backward "https")
+    (markdown-test-range-has-face (point) (+ (point) 18) 'markdown-url-face)))
+
 (ert-deftest test-markdown-font-lock/ignore-uri-in-inline-code ()
   "Avoid rendering URIs inside inline code."
   (markdown-test-string

@@ -12,6 +12,8 @@
     - Bold, italic, and other inline constructs spanning a line break are
       now fontified when `jit-lock` fontifies the buffer in chunks
     - Do not create the checkbox button multiple times [gh-953][]
+    - Fontifying a long list of links no longer exceeds
+      `max-lisp-eval-depth`
 
 *   Improvements:
     - Avoid unnecessary tree-sitter grammar checks when resolving fenced
