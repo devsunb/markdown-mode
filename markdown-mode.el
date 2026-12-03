@@ -2868,15 +2868,19 @@ Group 1 matches the opening backquotes.
 Group 2 matches the code fragment itself, without backquotes.
 Group 3 matches the closing backquotes.
 
-A table row cannot contain a code fragment that spans lines, so
-when POS is on a table row only that row is searched.  Otherwise
-every candidate would rescan the whole table, which is a single
-text block, making fontification quadratic in the table size."
+A code fragment cannot span table rows or list items, so when POS
+is on a table row or in a list item only that row or item is
+searched.  Otherwise every candidate would rescan the whole table
+or list, which is a single text block, making fontification
+quadratic in its size."
   (save-excursion
     (goto-char pos)
     (save-restriction
-      (when (progn (beginning-of-line) (looking-at-p "[ \t]*|"))
-        (narrow-to-region (line-beginning-position) (line-end-position)))
+      (beginning-of-line)
+      (if (looking-at-p "[ \t]*|")
+          (narrow-to-region (line-beginning-position) (line-end-position))
+        (when-let* ((bounds (markdown-cur-list-item-bounds)))
+          (narrow-to-region (nth 0 bounds) (nth 1 bounds))))
       (goto-char pos)
       (let ((old-point (point))
             (end-of-block (progn (markdown-end-of-text-block) (point)))
